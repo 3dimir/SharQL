@@ -1,0 +1,90 @@
+create table professors
+    wholeNumber id
+    string firstName
+    string lastName
+    enum(lecturer, assistant, associate, full) rank
+
+create table students
+    wholeNumber id
+    string firstName
+    string lastName
+    decimalNumber gpa
+    enum(freshman, sophomore, junior, senior) year
+
+create table courses
+    wholeNumber number
+    string title
+    professors instructor
+    students ta
+    list<students> roster
+
+create table sections
+    wholeNumber year
+    enum(fall, spring, summer) term
+    courses course
+
+insert professors
+    1, "Michael", "Phipps", associate
+    2, "Peter", "Young", full
+    3, "Arora", "Shashank", assistant
+    4, "Vladimir", "Kuperman", lecturer
+
+insert students
+    1, "Vlad", "Lamakin", 3.9, junior
+    2, "Carter", "Mosher", 3.7, junior
+    3, "Justyn", "Abbott", 4.0, senior
+    4, "Sam", "Smith", 2.4, freshman
+    5, "Kim", "Petras", 3.2, sophomore
+    6, "Charles", "Xavier", 2.9, sophomore
+
+insert courses
+    311, "Principles of Programming Languages", findOne(lastName = "Phipps"), findOne(firstName = "Vlad"), [findOne(id = 2), findOne(id = 3), findOne(id = 5)]
+    213, "Data Structures", findOne(lastName = "Shashank"), findOne(year = senior), [findOne(id = 1), findOne(id = 4)]
+    302, "System Fundamentals", findOne(rank = associate), findOne(gpa >= 3.7, year = junior), []
+    101, "Intro", findOne(firstName = "Vladimir"), findOne(id = 6), [findOne(id = 6)]
+
+insert sections
+    2026, fall, findOne(number = 311)
+    2026, spring, findOne(number = 213)
+    2027, fall, findOne(number = 302)
+    2026, summer, findOne(number = 101)
+
+delete students
+    findOne(gpa < 2.5, year = freshman)
+
+delete courses
+    findOne(instructor = findOne(firstName = "Vladimir"))
+
+delete professors
+    findOne(rank = lecturer)
+
+delete sections
+    findOne(term = summer)
+
+from professors
+    return firstName, lastName, rank
+
+from students
+    where gpa >= 3.5
+    return firstName, lastName, gpa
+
+from students
+    where year = junior, gpa <> 3.9
+    return firstName, year
+
+from students
+    where lastName > "L"
+
+from courses
+    return number, title, instructor.lastName, ta.firstName
+
+from sections
+    return year, term, course.number, course.title
+
+from sections
+    where term = fall
+    return year, course.title, course.instructor.firstName, course.instructor.rank, course.ta.lastName
+
+from courses
+    where number >= 300
+    return title, roster
